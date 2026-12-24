@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1728">
+  <meta name="description" content="BusDekho helps you explore bus routes, schedules and city transport across India.">
+  <title>BusDekho — India's Bus Finder</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="announcement"><span class="live-dot"></span> One place for India's bus journeys <span class="announcement-tag">BETA</span></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="BusDekho home"><span class="brand-mark">B</span><span>Bus<span class="brand-accent">Dekho</span><small>INDIA BUS FINDER</small></span></a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a href="#search">Find a bus</a><a href="#states">Explore states</a><a href="#how">How it works</a>
+    </nav>
+    <div class="top-actions"><button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle theme">☾</button><button class="btn btn-outline install-btn" id="installBtn" hidden>Install app</button><button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button></div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy"><div class="eyebrow"><span>✦</span> YOUR JOURNEY, SIMPLIFIED</div>
+        <h1>Every bus.<br><span>One destination.</span></h1>
+        <p>Find bus routes and schedules across India — from your neighbourhood city bus to an interstate journey.</p>
+        <div class="hero-points"><span>✓ Route discovery</span><span>✓ Timetable search</span><span>✓ City + interstate</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="sun"></div><div class="route-line"></div><div class="hero-bus"><div class="bus-window"></div><div class="bus-window second"></div><div class="bus-wheel one"></div><div class="bus-wheel two"></div></div><div class="road"></div><span class="art-label label-one">YOUR STOP</span><span class="art-label label-two">NEXT JOURNEY</span></div>
+    </section>
+
+    <section class="search-wrap" id="search">
+      <div class="search-heading"><div><span class="section-kicker">PLAN YOUR TRIP</span><h2>Where are you going?</h2></div><span class="search-note">Search by city or bus stop</span></div>
+      <form id="searchForm" class="search-card">
+        <label class="field"><span>FROM</span><input id="fromInput" list="cityList" placeholder="e.g. Rohtak" autocomplete="off" required></label>
+        <button type="button" class="swap-btn" id="swapBtn" aria-label="Swap locations">⇄</button>
+        <label class="field"><span>TO</span><input id="toInput" list="cityList" placeholder="e.g. Delhi" autocomplete="off" required></label>
+        <datalist id="cityList"><option>Rohtak</option><option>Delhi</option><option>Gurugram</option><option>Chandigarh</option><option>Jaipur</option><option>Ambala</option><option>Hisar</option><option>Panipat</option><option>Mumbai</option><option>Jaipur</option><option>Lucknow</option><option>Dehradun</option><option>Amritsar</option><option>Agra</option><option>Bengaluru</option><option>Hyderabad</option><option>Chennai</option><option>Kolkata</option><option>Pune</option></datalist>
+        <button class="btn btn-primary search-btn" type="submit"><span>⌕</span> Search buses</button>
+      </form>
+      <div class="quick-routes"><span>Popular:</span><button data-from="Rohtak" data-to="Delhi">Rohtak → Delhi</button><button data-from="Delhi" data-to="Chandigarh">Delhi → Chandigarh</button><button data-from="Gurugram" data-to="Jaipur">Gurugram → Jaipur</button></div>
+    </section>
+
+    <section class="results-section" id="results" hidden aria-live="polite">
+      <div class="results-head"><div><span class="section-kicker">SEARCH RESULTS</span><h2 id="resultsTitle">Available buses</h2><p id="resultsSub"></p></div><button class="btn btn-outline" id="clearSearch">Clear search</button></div>
+      <div id="resultsList" class="results-list"></div>
+      <p class="data-note">Demo timetable: these sample entries demonstrate the app experience and are not verified departure information. Confirm schedules with the bus operator before travelling.</p>
+    </section>
+
+    <section class="feature-strip" id="how"><div><span class="feature-icon">⌖</span><h3>Find your route</h3><p>Search between cities, towns and bus stops.</p></div><div><span class="feature-icon">◷</span><h3>Check timings</h3><p>See schedule details when verified data is connected.</p></div><div><span class="feature-icon">▤</span><h3>Know the stops</h3><p>Understand the route before you start.</p></div></section>
+
+    <section class="states-section" id="states"><div class="section-heading"><div><span class="section-kicker">EXPLORE INDIA</span><h2>Choose your region</h2><p>Start with a state or union territory.</p></div><span class="india-badge">🇮🇳 28 STATES · 8 UTs</span></div>
+      <div class="state-grid" id="stateGrid">
+        <button class="state-card featured" data-state="Haryana"><span class="state-symbol">🚌</span><span><strong>Haryana</strong><small>Special section · Starting region</small></span><b>→</b></button>
+        <button class="state-card" data-state="Delhi"><span class="state-symbol">🏙️</span><span><strong>Delhi</strong><small>City and regional buses</small></span><b>→</b></button>
+        <button class="state-card" data-state="Rajasthan"><span class="state-symbol">🏜️</span><span><strong>Rajasthan</strong><small>State and city routes</small></span><b>→</b></button>
+        <button class="state-card" data-state="Punjab"><span class="state-symbol">🌾</span><span><strong>Punjab</strong><small>State and city routes</small></span><b>→</b></button>
+        <button class="state-card" data-state="Uttar Pradesh"><span class="state-symbol">🏛️</span><span><strong>Uttar Pradesh</strong><small>State and city routes</small></span><b>→</b></button>
+        <button class="state-card" data-state="Maharashtra"><span class="state-symbol">🌆</span><span><strong>Maharashtra</strong><small>State and city routes</small></span><b>→</b></button>
+      </div>
+      <p class="data-note">More regions can be added as reliable operator and transport-agency timetable sources become available.</p>
+    </section>
+    <section class="cta"><div><span class="section-kicker">BUILT FOR EVERYDAY TRAVEL</span><h2>Less waiting. Better planning.</h2><p>BusDekho is being built to bring India's bus information into one simple place.</p></div><a class="btn btn-light" href="#search">Find a bus <span>→</span></a></section>
+  </main>
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">B</span><span>Bus<span class="brand-accent">Dekho</span><small>INDIA BUS FINDER</small></span></a><p>Made to make bus journeys simpler across India.</p><div><a href="#how">About</a><a href="mailto:hello@busdekho.in">Contact</a><span>© <span id="year"></span> BusDekho</span></div></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
