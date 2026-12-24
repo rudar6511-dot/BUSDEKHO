@@ -1,12 +1,21 @@
 const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+
+// Verified Haryana Roadways depot timetable entries (Rohtak depot).
+// Source PDF is linked below; arrival times/fares are not published in this timetable,
+// so the interface deliberately does not invent them.
+const officialTimetableSource = "https://cdnbbsr.s3waas.gov.in/s314ea0d5b0cf49525d1866cb1e95ada5d/uploads/2024/12/20250128967508458.pdf";
+const timetableSourceLabel = "Haryana State Transport · Rohtak Depot timetable";
 const sampleBuses = [
- {from:"Rohtak",to:"Delhi",operator:"Haryana Roadways",type:"Ordinary · Sample",depart:"06:30",arrive:"09:00",duration:"2h 30m",fare:"₹95",via:"Bahadurgarh",state:"Haryana"},
- {from:"Rohtak",to:"Delhi",operator:"Demo Express",type:"AC · Sample",depart:"08:15",arrive:"10:30",duration:"2h 15m",fare:"₹180",via:"Bahadurgarh",state:"Haryana"},
- {from:"Delhi",to:"Chandigarh",operator:"Demo Interstate",type:"AC · Sample",depart:"07:00",arrive:"11:30",duration:"4h 30m",fare:"₹420",via:"Ambala",state:"Haryana"},
- {from:"Gurugram",to:"Jaipur",operator:"Demo Regional",type:"Non-AC · Sample",depart:"09:00",arrive:"14:00",duration:"5h",fare:"₹310",via:"Dharuhera",state:"Rajasthan"},
- {from:"Delhi",to:"Agra",operator:"Demo CityLink",type:"AC · Sample",depart:"10:00",arrive:"13:30",duration:"3h 30m",fare:"₹350",via:"Mathura",state:"Uttar Pradesh"},
- {from:"Mumbai",to:"Pune",operator:"Demo CityLink",type:"AC · Sample",depart:"08:00",arrive:"11:30",duration:"3h 30m",fare:"₹300",via:"Expressway",state:"Maharashtra"}
+  // Rohtak → Chandigarh (via Panipat)
+  ...["04:00","04:40","05:10","05:20","05:28","05:36","05:44","05:52","06:00","06:05","06:15","06:25","06:30","06:35","06:40","06:50","07:00","07:05","07:10","07:15","07:22","07:27","07:32","07:37","07:42","07:47","07:54","07:59","08:06","08:13","08:20","08:27","08:34","08:41","08:48","08:55","09:02","09:16","09:30","10:05","11:46","13:41","14:01","15:42","17:05","18:30","19:20","23:00"].map((depart,i)=>({from:"Rohtak",to:"Chandigarh",operator:i===10?"Haryana Roadways (HVAC)":i===12?"Chandigarh Transport Undertaking":"Haryana Roadways",operatorCode:i===11?"CTU":"HR",type:i===10?"HVAC":i===11?"Ordinary":i===16?"AC":"Ordinary",depart,via:"Panipat",serviceDays:"All days",state:"Haryana",source:officialTimetableSource})),
+  // Rohtak → Gurugram (via Badli / Najafgarh)
+  ...[["05:30","Badli"],["05:40","Badli"],["05:55","Badli"],["06:10","Badli"],["06:30","Badli"],["06:50","Badli"],["07:00","Badli"],["07:10","Badli"],["07:35","Badli"],["07:40","Najafgarh"],["07:55","Najafgarh"],["08:10","Badli"],["08:25","Badli"],["08:30","Najafgarh"],["08:55","Badli"],["09:15","Najafgarh"],["09:45","Badli"],["10:05","Badli"],["10:45","Najafgarh"],["11:00","Najafgarh"],["12:00","Badli"],["13:15","Badli"],["14:10","Badli"],["15:40","Badli"],["16:30","Najafgarh"],["17:00","Najafgarh"],["17:45","Najafgarh"],["18:00","Badli"]].map(([depart,via])=>({from:"Rohtak",to:"Gurugram",operator:"Haryana Roadways",operatorCode:"HR",type:"Ordinary",depart,via,serviceDays:"Daily",state:"Haryana",source:officialTimetableSource})),
+  // Rohtak → Delhi (via Bahadurgarh; selected published departures)
+  ...[["04:45","Bahadurgarh"],["04:50","Bahadurgarh"],["04:55","Bahadurgarh"],["05:23","Bahadurgarh"],["06:15","Bahadurgarh"],["06:30","Bahadurgarh"],["07:05","Bahadurgarh"],["07:23","Bahadurgarh"],["07:55","Bahadurgarh"],["08:09","Bahadurgarh"],["08:30","Bahadurgarh"],["09:00","Bahadurgarh"],["09:44","Bahadurgarh"],["10:10","Bahadurgarh"],["11:30","Bahadurgarh"],["12:00","Bahadurgarh"],["13:10","Bahadurgarh"],["14:31","Bahadurgarh"],["15:20","Bahadurgarh"],["16:09","Bahadurgarh"],["17:30","Bahadurgarh"]].map(([depart,via],i)=>({from:"Rohtak",to:"Delhi",operator:i===7?"KBS (AC service listed in source)":"Haryana Roadways",operatorCode:i===7?"KBS":"HR",type:i===7?"AC":"Ordinary",depart,via,serviceDays:"All days",state:"Haryana",source:officialTimetableSource})),
+  // Rohtak → Jaipur / Rewari / Hisar / Sirsa and local Meham
+  ...[["05:40","Jaipur","Rewari"],["06:10","Jaipur","Rewari"],["07:20","Kota","Rewari"],["07:40","Khatu Shyam Ji","Rewari"],["08:00","Rewari","Rewari"],["08:40","Kota","Rewari"],["10:50","Jaipur","Rewari"],["11:20","Balaji","Rewari"],["12:00","Ajmer","Rewari"],["12:30","Jaipur","Rewari"],["14:05","Jaipur","Rewari"],["15:00","Jaipur","Rewari"]].map(([depart,to,via])=>({from:"Rohtak",to,operator:"Haryana Roadways",operatorCode:"HR",type:"Ordinary",depart,via,serviceDays:"All days",state:"Haryana",source:officialTimetableSource})),
+  ...[["05:05","Sirsa","Hisar"],["05:25","Sirsa","Hisar"],["05:45","Sirsa","Hisar"],["06:10","Sirsa","Hisar"],["06:55","Hisar","Hisar"],["07:05","Fatehabad","Hisar"],["07:15","Hisar","Meham"],["07:30","Sirsa","Hisar"],["08:26","Hisar","Meham"],["08:55","Meham","Madina"],["09:05","Hisar","Meham"],["10:05","Hisar","Meham"],["10:18","Hisar","Meham"],["11:00","Hisar","Meham"],["12:00","Meham","Madina"]].map(([depart,to,via],i)=>({from:"Rohtak",to,operator:"Haryana Roadways",operatorCode:"HR",type:i===8||i===12?"AC":"Ordinary",depart,via,serviceDays:"All days",state:"Haryana",source:officialTimetableSource}))
 ];
 let deferredPrompt = null;
 const toast = (message) => { const el=$("#toast"); el.textContent=message; el.classList.add("show"); clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove("show"),2600); };
@@ -15,15 +24,22 @@ const getSaved = () => { try{return JSON.parse(localStorage.getItem("busdekho-fa
 const saveSaved = values => { try{localStorage.setItem("busdekho-favourites",JSON.stringify(values))}catch{} };
 function renderResults(from,to){
  const list=sampleBuses.filter(b=>b.from.toLowerCase()===from.toLowerCase()&&b.to.toLowerCase()===to.toLowerCase());
- $("#results").hidden=false; $("#resultsTitle").textContent=from+" → "+to; $("#resultsSub").textContent=list.length+" sample schedule"+(list.length===1?"":"s")+" found";
- const saved=getSaved(); const host=$("#resultsList");
- host.innerHTML="";
- if(!list.length){host.innerHTML='<div class="empty-state">No sample timetable is available for this route yet.<br>More routes will appear when verified transport data is connected.</div>';return;}
- list.forEach(bus=>{
+ $("#results").hidden=false; $("#resultsTitle").textContent=from+" → "+to; $("#resultsSub").textContent=list.length+" published departure"+(list.length===1?"":"s")+" found";
+ const saved=getSaved(); const host=$("#resultsList"); host.innerHTML="";
+ if(!list.length){host.innerHTML='<div class="empty-state">Is route ka verified timetable abhi add nahi hua hai. Filhaal Rohtak se Delhi, Chandigarh, Gurugram, Jaipur, Hisar aur kuchh aur destinations ke official departures available hain.</div>';return;}
+ list.sort((a,b)=>a.depart.localeCompare(b.depart)).forEach(bus=>{
   const card=document.createElement("article"); card.className="bus-card";
-  const info=document.createElement("div"); info.innerHTML='<div class="bus-operator"></div><div class="bus-type"></div>'; $(".bus-operator",info).textContent=bus.operator; $(".bus-type",info).textContent=bus.type+" · via "+bus.via;
-  const times=document.createElement("div"); times.className="bus-times"; times.innerHTML='<div class="time"><strong></strong><small>Departure</small></div><div class="duration"></div><div class="time"><strong></strong><small>Arrival</small></div>'; $(".time strong",times).textContent=bus.depart; $(".duration",times).textContent=bus.duration; $$(".time strong",times)[1].textContent=bus.arrive;
-  const action=document.createElement("div"); action.className="bus-action"; action.innerHTML='<span class="fare"></span><button class="save-btn" type="button"></button>'; $(".fare",action).textContent=bus.fare; const btn=$(".save-btn",action); const savedNow=saved.includes(keyFor(bus)); btn.textContent=savedNow?"♥ Saved":"♡ Save"; btn.classList.toggle("saved",savedNow);
+  const info=document.createElement("div"); info.innerHTML='<div class="bus-operator"></div><div class="bus-type"></div><div class="bus-type bus-via"></div>';
+  $(".bus-operator",info).textContent=bus.operator;
+  $(".bus-type",info).textContent=bus.type+" · "+bus.operatorCode+" · "+bus.serviceDays;
+  $(".bus-via",info).textContent="Via: "+bus.via;
+  const times=document.createElement("div"); times.className="bus-times";
+  times.innerHTML='<div class="time"><strong></strong><small>Departure</small></div><div class="duration">→</div><div class="time"><strong>Not listed</strong><small>Arrival</small></div>';
+  $(".time strong",times).textContent=bus.depart;
+  const action=document.createElement("div"); action.className="bus-action";
+  action.innerHTML='<a class="fare source-link" target="_blank" rel="noopener">Official timetable ↗</a><button class="save-btn" type="button"></button>';
+  $(".source-link",action).href=bus.source;
+  const btn=$(".save-btn",action); const savedNow=saved.includes(keyFor(bus)); btn.textContent=savedNow?"♥ Saved":"♡ Save"; btn.classList.toggle("saved",savedNow);
   btn.addEventListener("click",()=>{let values=getSaved();const k=keyFor(bus);if(values.includes(k)){values=values.filter(x=>x!==k);toast("Removed from favourites");}else{values.push(k);toast("Route saved on this device");}saveSaved(values);const yes=values.includes(k);btn.textContent=yes?"♥ Saved":"♡ Save";btn.classList.toggle("saved",yes);});
   card.append(info,times,action);host.append(card);
  });
@@ -33,7 +49,7 @@ $("#searchForm").addEventListener("submit",e=>{e.preventDefault();const from=$("
 $("#swapBtn").addEventListener("click",()=>{const a=$("#fromInput"),b=$("#toInput");[a.value,b.value]=[b.value,a.value];});
 $$(".quick-routes button").forEach(btn=>btn.addEventListener("click",()=>{$("#fromInput").value=btn.dataset.from;$("#toInput").value=btn.dataset.to;renderResults(btn.dataset.from,btn.dataset.to);}));
 $("#clearSearch").addEventListener("click",()=>{$("#results").hidden=true;$("#fromInput").value="";$("#toInput").value="";$("#search").scrollIntoView({behavior:"smooth"});});
-$("#stateGrid").addEventListener("click",e=>{const btn=e.target.closest("[data-state]");if(!btn)return;const state=btn.dataset.state; if(state==="Haryana"){$("#fromInput").value="Rohtak";$("#toInput").value="Delhi";$("#search").scrollIntoView({behavior:"smooth"});toast("Haryana section selected · Try Rohtak to Delhi");}else{toast(state+" routes will be added with verified data");}});
+$("#stateGrid").addEventListener("click",e=>{const btn=e.target.closest("[data-state]");if(!btn)return;const state=btn.dataset.state;if(state==="Haryana"){$("#fromInput").value="Rohtak";$("#toInput").value="Delhi";$("#search").scrollIntoView({behavior:"smooth"});toast("Haryana official timetable selected");}else{toast(state+" routes will be added when verified agency schedules are available");}});
 $("#themeBtn").addEventListener("click",()=>{document.body.classList.toggle("dark");const dark=document.body.classList.contains("dark");$("#themeBtn").textContent=dark?"☀":"☾";try{localStorage.setItem("busdekho-theme",dark?"dark":"light")}catch{}});
 try{if(localStorage.getItem("busdekho-theme")==="dark"){document.body.classList.add("dark");$("#themeBtn").textContent="☀"}}catch{}
 $("#year").textContent=new Date().getFullYear();
