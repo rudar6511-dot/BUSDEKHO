@@ -6,3 +6,46 @@ body.dark{color-scheme:dark;--bg:#0c1421;--surface:#121e2e;--text:#e9f0fa;--mute
 @media(max-width:900px){.hero,.search-wrap,.feature-strip,.states-section,.results-section,.cta{margin-left:5%;margin-right:5%}.hero{padding-top:55px}.topbar{padding:0 5%}.desktop-nav{gap:18px}.search-card{grid-template-columns:1fr 42px 1fr}.search-btn{grid-column:1/-1}.search-btn{width:100%}}
 @media(max-width:620px){.announcement{font-size:9px}.topbar{height:66px}.desktop-nav{display:none}.menu-btn{display:block}.install-btn{padding:9px 11px}.hero{grid-template-columns:1fr;padding:42px 0 36px;gap:24px}.hero h1{font-size:47px}.hero-copy>p{font-size:14px}.hero-art{height:230px}.hero-bus{transform:translateX(-50%) scale(.8);transform-origin:center}.search-wrap{padding:22px 17px;margin-bottom:60px}.search-heading{align-items:start;flex-direction:column}.search-heading h2,.section-heading h2,.results-head h2{font-size:22px}.search-note{display:none}.search-card{grid-template-columns:1fr 38px 1fr;gap:7px}.field{padding:10px 9px}.field input{font-size:12px}.swap-btn{width:38px}.search-btn{grid-column:1/-1}.quick-routes{gap:6px}.quick-routes button{font-size:9px}.feature-strip{grid-template-columns:1fr;gap:0;margin-bottom:60px}.feature-strip>div{display:grid;grid-template-columns:42px 1fr;column-gap:12px;padding:15px 4px}.feature-icon{grid-row:span 2}.feature-strip h3{margin:0 0 3px}.feature-strip p{max-width:none}.section-heading{align-items:start;flex-direction:column}.state-grid{grid-template-columns:1fr 1fr;gap:8px}.state-card{padding:12px 9px;gap:8px}.state-symbol{width:34px;height:34px;font-size:16px}.state-card strong{font-size:11px}.state-card small{font-size:9px}.state-card b{font-size:12px}.cta{padding:26px 22px;align-items:start;flex-direction:column}.cta h2{font-size:22px}footer{padding:25px 5%;flex-wrap:wrap}footer p{order:3;width:100%;margin:0}footer>div{gap:12px;flex-wrap:wrap}.bus-card{grid-template-columns:1fr auto;gap:12px;padding:16px}.bus-times{grid-column:1/-1;grid-row:2}.bus-action{grid-column:2;grid-row:1}.results-head{align-items:start}.results-head .btn{padding:9px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Bus-first visual identity: transit blue, signal amber and route green */
+:root{--blue:#1261a8;--blue2:#0b477e;--bus-orange:#f39a32;--route-green:#169b72;--navy:#10283d;--mint:#e1f5ec}
+.brand-mark{background:linear-gradient(145deg,#1677bd,#0d477d);box-shadow:0 7px 18px #1261a844}
+.brand-accent{color:#e78a25}
+.btn-primary{background:linear-gradient(110deg,#1261a8,#1680bd);box-shadow:0 8px 20px #1261a833}
+.btn-primary:hover{background:#0b477e}
+.eyebrow{background:#e8f3fb;color:#1261a8}
+.section-kicker{color:#1473ad}
+.live-dot{background:#22b879;box-shadow:0 0 0 4px #22b87922}
+.hero-art{background:linear-gradient(165deg,#dceefa 0%,#edf6fb 56%,#dcefe5 100%);isolation:isolate}
+.hero-art:before{content:"";position:absolute;inset:auto 0 38px;height:95px;background:linear-gradient(90deg,transparent 0 5%,#b7cbd4 5% 12%,transparent 12% 17%,#c2d5dc 17% 26%,transparent 26% 31%,#b6cbd3 31% 39%,transparent 39% 44%,#c6d9df 44% 55%,transparent 55% 61%,#b8cdd6 61% 70%,transparent 70% 76%,#c5d8df 76% 85%,transparent 85%);opacity:.5;clip-path:polygon(0 38%,8% 38%,8% 0,17% 0,17% 45%,28% 45%,28% 16%,39% 16%,39% 55%,51% 55%,51% 8%,63% 8%,63% 45%,75% 45%,75% 0,86% 0,86% 38%,100% 38%,100% 100%,0 100%);z-index:0}
+.sun{background:#ffd27c;box-shadow:0 0 0 12px #ffd27c25}
+.route-line{border-color:#22a477}
+.hero-bus{background:linear-gradient(180deg,#f8fbff 0 12%,#1675b7 12% 83%,#f3a13b 83% 100%);border:2px solid #e9f4fa;box-shadow:0 19px 28px #17496a38;animation:busCruise 5.5s ease-in-out infinite}
+.hero-bus:before{background:#0e568d;border-right:3px solid #f3a13b}
+.hero-bus:after{color:#fff;top:30px;text-shadow:0 1px 2px #083b63}
+.bus-window{background:linear-gradient(135deg,#bfe5f5,#e8f6fc);border:3px solid #f7fbff;box-shadow:inset 0 -4px 0 #8ab9d0}
+.bus-window.second{left:111px}
+.bus-wheel{border:6px solid #23394b;background:#9eafbb;box-shadow:inset 0 0 0 3px #dce5e9;animation:wheelSpin 1.8s linear infinite}
+.road{height:10px;background:#536779;bottom:27px;z-index:1}
+.road:after{content:"";position:absolute;left:0;right:0;top:4px;border-top:2px dashed #f7d99a;animation:roadMove 1.2s linear infinite}
+.hero-bus{z-index:2}
+.art-label{color:#27546e;border:1px solid #e4eef4}
+.label-one{border-left:3px solid #21a574}
+.label-two{border-left:3px solid #f39a32}
+.feature-icon{background:#e6f2fa;color:#1261a8}
+.state-card.featured{background:#edf6fc;border-color:#c5dfef}
+.state-card.featured .state-symbol{background:#d9ecf7}
+.state-card:hover{border-color:#80b7d8}
+.quick-routes button:hover{background:#e5f2fa;color:#1261a8}
+.swap-btn{background:#eff6fa;color:#1261a8}
+.cta{background:linear-gradient(115deg,#10283d,#17496a 70%,#17624f)}
+.cta .section-kicker{color:#f7b75e}
+@keyframes busCruise{0%,100%{translate:-50% 0}50%{translate:calc(-50% + 12px) -3px}}
+@keyframes wheelSpin{to{rotate:360deg}}
+@keyframes roadMove{to{transform:translateX(-34px)}}
+@media(prefers-reduced-motion:reduce){.hero-bus,.bus-wheel,.road:after{animation:none!important}}
+body.dark .hero-art{filter:none;background:linear-gradient(165deg,#18334b,#1a3544 60%,#183d37)}
+body.dark .hero-art:before{opacity:.2}
+body.dark .state-card.featured{background:#172f43;border-color:#31516a}
+body.dark .eyebrow{background:#19374d;color:#8bc9ef}
+body.dark .quick-routes button,body.dark .swap-btn{background:#1c3448;color:#a8d4ed}
