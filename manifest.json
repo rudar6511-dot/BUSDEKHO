@@ -1,0 +1,13 @@
+{
+  "name": "BusDekho — India Bus Finder",
+  "short_name": "BusDekho",
+  "description": "Explore bus routes and schedules across India.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f8fc",
+  "theme_color": "#0b1728",
+  "icons": [
+    {"src":"assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
+  ]
+}
