@@ -45,9 +45,9 @@ function renderResults(from,to){
  });
  $("#results").scrollIntoView({behavior:"smooth",block:"start"});
 }
-$("#searchForm").addEventListener("submit",e=>{e.preventDefault();const from=$("#fromInput").value.trim(),to=$("#toInput").value.trim();if(!from||!to){toast("Enter both cities to search");return;}if(from.toLowerCase()===to.toLowerCase()){toast("Choose two different locations");return;}renderResults(from,to);});
+$("#searchForm").addEventListener("submit",e=>{e.preventDefault();const from=$("#fromInput").value.trim(),to=$("#toInput").value.trim();if(!from||!to){toast("Enter both cities to search");return;}if(from.toLowerCase()===to.toLowerCase()){toast("Choose two different locations");return;}renderResults(from,to);selectLiveRoute(from,to);});
 $("#swapBtn").addEventListener("click",()=>{const a=$("#fromInput"),b=$("#toInput");[a.value,b.value]=[b.value,a.value];});
-$$(".quick-routes button").forEach(btn=>btn.addEventListener("click",()=>{$("#fromInput").value=btn.dataset.from;$("#toInput").value=btn.dataset.to;renderResults(btn.dataset.from,btn.dataset.to);}));
+$$(".quick-routes button").forEach(btn=>btn.addEventListener("click",()=>{$("#fromInput").value=btn.dataset.from;$("#toInput").value=btn.dataset.to;renderResults(btn.dataset.from,btn.dataset.to);selectLiveRoute(btn.dataset.from,btn.dataset.to);}));
 $("#clearSearch").addEventListener("click",()=>{$("#results").hidden=true;$("#fromInput").value="";$("#toInput").value="";$("#search").scrollIntoView({behavior:"smooth"});});
 $("#stateGrid").addEventListener("click",e=>{const btn=e.target.closest("[data-state]");if(!btn)return;const state=btn.dataset.state;if(state==="Haryana"){$("#fromInput").value="Rohtak";$("#toInput").value="Delhi";$("#search").scrollIntoView({behavior:"smooth"});toast("Haryana official timetable selected");}else{toast(state+" routes will be added when verified agency schedules are available");}});
 $("#themeBtn").addEventListener("click",()=>{document.body.classList.toggle("dark");const dark=document.body.classList.contains("dark");$("#themeBtn").textContent=dark?"☀":"☾";try{localStorage.setItem("busdekho-theme",dark?"dark":"light")}catch{}});
@@ -59,7 +59,7 @@ if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventL
 $("#menuBtn").addEventListener("click",()=>{const nav=$(".desktop-nav");const open=nav.style.display==="flex";nav.style.display=open?"none":"flex";if(!open){nav.style.position="absolute";nav.style.top="100px";nav.style.left="5%";nav.style.right="5%";nav.style.zIndex="5";nav.style.padding="18px";nav.style.background="var(--surface)";nav.style.border="1px solid var(--line)";nav.style.borderRadius="12px";nav.style.flexDirection="column";}});
 
 
-// Live GTFS-Realtime vehicle positions. This is a community feed, not an official agency API.
+// Route-first live tracking: never show the entire network when a user searches a route.
 const liveFeeds = {
  hr:{name:"Haryana Roadways",url:"https://maps.reclaim.city/hr/rt/vehicle_positions.json"},
  gurugram:{name:"Gurugram City Bus",url:"https://maps.reclaim.city/gurugram/rt/vehicle_positions.json"},
@@ -71,37 +71,107 @@ const liveFeeds = {
  osrtc:{name:"OSRTC",url:"https://maps.reclaim.city/osrtc/rt/vehicle_positions.json"},
  tgsrtc:{name:"TGSRTC",url:"https://maps.reclaim.city/tgsrtc/rt/vehicle_positions.json"}
 };
-let liveMap=null, liveMarkers=[], liveTimer=null;
+let liveMap=null, liveMarkers=[], liveTimer=null, liveVehicles=[], activeRoute=null, selectedRouteBus=null;
 function initLiveMap(){
  if(!window.L){$("#liveStatus").textContent="Map library could not load. Try refreshing.";return;}
  if(liveMap)return;
  liveMap=L.map("busMap").setView([29.0588,76.0856],7);
  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(liveMap);
 }
-function vehiclePosition(entity){const v=entity.vehicle||entity;const p=v.position||v.vehicle_position||{};const lat=Number(p.latitude),lon=Number(p.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lon)||!lat||!lon)return null;return {lat,lon,id:v.vehicle?.id||v.vehicle_id||v.id||"Bus",route:v.trip?.route_id||v.trip?.trip_id||"",speed:p.speed,timestamp:Number(v.timestamp||entity.timestamp||0)};}
+function vehiclePosition(entity){
+ const v=entity.vehicle||entity,p=v.position||v.vehicle_position||{};
+ const lat=Number(p.latitude),lon=Number(p.longitude);
+ if(!Number.isFinite(lat)||!Number.isFinite(lon)||!lat||!lon)return null;
+ return {lat,lon,id:v.vehicle?.id||v.vehicle_id||v.id||"Bus",route:String(v.trip?.route_id||v.route_id||""),trip:String(v.trip?.trip_id||v.trip_id||""),timestamp:Number(v.timestamp||entity.timestamp||0)};
+}
+function networkForRoute(from,to){
+ const s=(from+" "+to).toLowerCase();
+ if(/gurugram|gurgaon/.test(s))return "gurugram";
+ if(/delhi|new delhi/.test(s))return "delhi";
+ if(/chandigarh|mohali|panchkula/.test(s))return "tricity";
+ if(/bengaluru|bangalore/.test(s))return "bengaluru";
+ if(/mumbai|thane|navi mumbai/.test(s))return "mumbai";
+ return "hr";
+}
+function selectLiveRoute(from,to){
+ activeRoute={from,to};selectedRouteBus=null;
+ const matching=sampleBuses.filter(b=>b.from.toLowerCase()===from.toLowerCase()&&b.to.toLowerCase()===to.toLowerCase()).sort((a,b)=>a.depart.localeCompare(b.depart));
+ const host=$("#routeBusOptions");host.innerHTML="";
+ $("#routeBusCount").textContent=matching.length+" options";
+ $("#routeHint").textContent=matching.length?from+" → "+to+" ke liye bus chunein. GPS tabhi dikhega jab feed mein isi bus/route ki pehchan milti ho.": "Is route ke verified timetable bus options abhi available nahi hain.";
+ if(!matching.length){host.innerHTML='<p class="empty-state">Is route ke bus options abhi available nahi hain. Doosra route search karein.</p>';clearLiveSelection("Route ke liye timetable bus options nahi mile.");return;}
+ matching.forEach((bus,index)=>{
+  const button=document.createElement("button");button.type="button";button.className="route-bus-option";
+  const title=document.createElement("strong");title.textContent=bus.operator+" · "+bus.type;
+  const meta=document.createElement("span");meta.textContent="Departure "+bus.depart+" · Via "+bus.via;
+  const tag=document.createElement("small");tag.textContent=bus.operatorCode+" · "+bus.serviceDays;
+  button.append(title,meta,tag);
+  button.addEventListener("click",()=>{
+   selectedRouteBus=bus;
+   $$(".route-bus-option",host).forEach(x=>x.classList.remove("selected"));
+   button.classList.add("selected");
+   const network=networkForRoute(from,to);
+   $("#liveNetwork").value=network;
+   loadLiveBuses();
+   $("#liveStatus").textContent="Checking "+bus.operator+" "+bus.depart+" for matching live GPS…";
+  });
+  host.append(button);
+ });
+ $("#live").scrollIntoView({behavior:"smooth",block:"start"});
+ clearLiveSelection("Bus option select karein, phir uski matching GPS position yahan dikhegi.");
+}
+function clearLiveSelection(message){
+ liveMarkers.forEach(m=>liveMap&&liveMap.removeLayer(m));liveMarkers=[];
+ $("#vehicleCount").textContent="0";
+ $("#liveVehicleList").innerHTML='<p class="empty-state">'+message+'</p>';
+}
+function matchesSelectedRoute(v){
+ if(!activeRoute||!selectedRouteBus)return false;
+ // GTFS route/trip identifiers are often opaque. Match only when the feed itself
+ // exposes the searched origin and destination; never guess using a nearby bus.
+ const hay=(v.route+" "+v.trip).toLowerCase();
+ const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"");
+ const from=norm(activeRoute.from),to=norm(activeRoute.to),text=norm(hay);
+ return from.length>2&&to.length>2&&text.includes(from)&&text.includes(to);
+}
 async function loadLiveBuses(){
- const network=$("#liveNetwork").value, feed=liveFeeds[network];
- $("#liveStatus").textContent="Connecting to "+feed.name+" GPS feed…";
+ const network=$("#liveNetwork").value,feed=liveFeeds[network];
+ if(!selectedRouteBus){$("#liveStatus").textContent="Pehle route search karein aur ek bus option select karein.";return;}
+ $("#liveStatus").textContent="Checking selected route bus GPS feed…";
  try{
-  const response=await fetch(feed.url,{cache:"no-store"});if(!response.ok)throw new Error("Feed returned HTTP "+response.status);
-  const data=await response.json();const entities=Array.isArray(data.entity)?data.entity:(Array.isArray(data.entities)?data.entities:[]);
-  const vehicles=entities.map(vehiclePosition).filter(Boolean);
-  const newest=Math.max(0,...vehicles.map(v=>v.timestamp));const age=newest?Math.max(0,Date.now()/1000-newest):Infinity;
+  const response=await fetch(feed.url,{cache:"no-store"});
+  if(!response.ok)throw new Error("Feed returned HTTP "+response.status);
+  const data=await response.json(),entities=Array.isArray(data.entity)?data.entity:(Array.isArray(data.entities)?data.entities:[]);
+  liveVehicles=entities.map(vehiclePosition).filter(Boolean);
+  const vehicles=liveVehicles.filter(matchesSelectedRoute);
+  const newest=Math.max(0,...vehicles.map(v=>v.timestamp)),age=newest?Math.max(0,Date.now()/1000-newest):Infinity;
   liveMarkers.forEach(m=>liveMap&&liveMap.removeLayer(m));liveMarkers=[];
   $("#vehicleCount").textContent=vehicles.length;
   const list=$("#liveVehicleList");list.innerHTML="";
-  if(!vehicles.length){list.innerHTML='<p class="empty-state">No vehicle GPS positions are being published in this feed right now.</p>';}
-  vehicles.forEach((v,i)=>{
-   const marker=L.marker([v.lat,v.lon]).addTo(liveMap).bindPopup("<b>"+String(v.id).replace(/[<>]/g,"")+"</b><br>Route: "+String(v.route||"Not supplied").replace(/[<>]/g,""));liveMarkers.push(marker);
-   const row=document.createElement("div");row.className="live-vehicle";const title=document.createElement("strong");title.textContent=String(v.id);const detail=document.createElement("small");detail.textContent="Route "+(v.route||"not supplied")+" · "+v.lat.toFixed(4)+", "+v.lon.toFixed(4);row.append(title,detail);row.addEventListener("click",()=>{liveMap.setView([v.lat,v.lon],14);marker.openPopup();});list.append(row);
+  if(!vehicles.length){
+   list.innerHTML='<p class="empty-state">Feed se is selected bus/route ka exact match nahi mila. Nearby ya doosri route ki bus ko galat live location ke roop mein nahi dikhaya jayega. Route/trip ID mapping operator feed se chahiye ho sakti hai.</p>';
+   $("#liveStatus").textContent="Feed connected · selected bus ki identifiable GPS location nahi mili";
+   return;
+  }
+  vehicles.forEach(v=>{
+   const safeId=String(v.id).replace(/[<>]/g,"");
+   const marker=L.marker([v.lat,v.lon]).addTo(liveMap).bindPopup("<b>"+safeId+"</b><br>Route: "+String(v.route||"Not supplied").replace(/[<>]/g,""));
+   liveMarkers.push(marker);
+   const row=document.createElement("div");row.className="live-vehicle";
+   const title=document.createElement("strong");title.textContent=safeId;
+   const detail=document.createElement("small");detail.textContent="Route "+(v.route||"not supplied")+" · "+v.lat.toFixed(4)+", "+v.lon.toFixed(4);
+   row.append(title,detail);row.addEventListener("click",()=>{liveMap.setView([v.lat,v.lon],14);marker.openPopup();});list.append(row);
   });
-  if(vehicles.length){const bounds=L.latLngBounds(vehicles.map(v=>[v.lat,v.lon]));liveMap.fitBounds(bounds.pad(.15),{maxZoom:12});}
-  if(!vehicles.length)$("#liveStatus").textContent="Feed connected · no current vehicle positions";
-  else if(age>180)$("#liveStatus").textContent="Stale GPS data · last vehicle update "+Math.round(age/60)+" min ago";
-  else $("#liveStatus").textContent="LIVE · "+vehicles.length+" vehicles · updated "+Math.round(age)+" sec ago";
- }catch(error){$("#vehicleCount").textContent="0";$("#liveVehicleList").innerHTML='<p class="empty-state">Live feed is unavailable right now. Try again later.</p>';$("#liveStatus").textContent="GPS feed unavailable · "+error.message;}
+  liveMap.fitBounds(L.latLngBounds(vehicles.map(v=>[v.lat,v.lon])).pad(.15),{maxZoom:13});
+  $("#liveStatus").textContent=age>180?"Selected route GPS stale · last update "+Math.round(age/60)+" min ago":"LIVE · "+vehicles.length+" matching vehicle(s) · updated "+Math.round(age)+" sec ago";
+ }catch(error){
+  clearLiveSelection("Live feed abhi available nahi hai. Baad mein refresh karein.");
+  $("#liveStatus").textContent="GPS feed unavailable · "+error.message;
+ }
 }
 if($("#liveNetwork")){
- initLiveMap();$("#liveNetwork").addEventListener("change",loadLiveBuses);$("#refreshLive").addEventListener("click",loadLiveBuses);
- loadLiveBuses();liveTimer=setInterval(loadLiveBuses,20000);
+ initLiveMap();
+ $("#liveNetwork").addEventListener("change",()=>{if(selectedRouteBus)loadLiveBuses();});
+ $("#refreshLive").addEventListener("click",loadLiveBuses);
+ liveTimer=setInterval(()=>{if(selectedRouteBus)loadLiveBuses();},20000);
 }
