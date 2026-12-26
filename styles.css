@@ -142,3 +142,18 @@ body.dark .hero-art{background:linear-gradient(180deg,#101d32 0%,#263d59 38%,#9b
 @media(prefers-reduced-motion:reduce){
   .hero-art:before,.hero-art .hero-bus,.hero-art .road:after{animation:none!important}
 }
+
+
+/* Homepage uses the supplied real bus-road video, not a CSS-drawn bus */
+.hero-art.hero-video-wrap{
+  position:relative;min-height:360px;height:100%;overflow:hidden;isolation:isolate;
+  border-radius:24px;background:#172331;box-shadow:0 24px 60px #07142130;
+}
+.hero-art.hero-video-wrap:before,.hero-art.hero-video-wrap:after{display:none!important;content:none!important}
+.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;display:block}
+.hero-video-shade{position:absolute;inset:0;background:linear-gradient(90deg,#07142130,transparent 60%),linear-gradient(0deg,#07142175,transparent 48%);pointer-events:none}
+.video-caption{position:absolute;left:18px;bottom:18px;z-index:2;display:flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid #ffffff55;border-radius:30px;background:#0714219c;color:#fff;font-size:10px;font-weight:800;letter-spacing:.12em;backdrop-filter:blur(8px)}
+.video-caption i{width:7px;height:7px;border-radius:50%;background:#60d6a5;box-shadow:0 0 0 4px #60d6a533}
+@media(max-width:800px){.hero-art.hero-video-wrap{min-height:300px;height:300px}}
+@media(max-width:620px){.hero-art.hero-video-wrap{min-height:260px;height:260px;border-radius:18px}.hero-video{object-position:53% center}}
+@media(prefers-reduced-motion:reduce){.hero-video{animation:none}}
