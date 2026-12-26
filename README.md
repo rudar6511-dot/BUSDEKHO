@@ -11,7 +11,7 @@ BusDekho is a responsive website and installable Progressive Web App (PWA) conce
 - State exploration starter section
 
 ## Important timetable-data note
-The timetable entries currently in `app.js` are **illustrative demo data only**. They are not verified departure times and must not be relied on for travel. The app does not yet have a nationwide live timetable or GPS feed.
+The timetable entries currently in `app.js` are historical entries transcribed from the linked Rohtak depot timetable and may be outdated; confirm with the depot before travel. They are not a live schedule. The live-tracking panel connects to community-maintained GTFS-Realtime vehicle-position feeds for selected networks. These feeds are not official guarantees, may be incomplete or unavailable, and are checked for stale timestamps. Never treat missing or stale data as a live location.
 
 To publish real schedules, data must be sourced and validated from the relevant state transport undertakings, city transit agencies, or bus operators. Live tracking additionally requires an authorized GPS/vehicle-location feed. Do not label a route as live unless a current data source supports it.
 
