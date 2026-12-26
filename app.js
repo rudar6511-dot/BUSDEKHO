@@ -71,7 +71,7 @@ const liveFeeds = {
  osrtc:{name:"OSRTC",url:"https://maps.reclaim.city/osrtc/rt/vehicle_positions.json"},
  tgsrtc:{name:"TGSRTC",url:"https://maps.reclaim.city/tgsrtc/rt/vehicle_positions.json"}
 };
-let liveMap=null, liveMarkers=[], liveTimer=null, liveVehicles=[], activeRoute=null, selectedRouteBus=null;
+let liveMap=null, liveMarkers=[], liveTimer=null, liveVehicles=[], activeRoute=null, selectedRouteBus=null, liveFetchInProgress=false;
 function initLiveMap(){
  if(!window.L){$("#liveStatus").textContent="Map library could not load. Try refreshing.";return;}
  if(liveMap)return;
@@ -135,9 +135,11 @@ function matchesSelectedRoute(v){
  return from.length>2&&to.length>2&&text.includes(from)&&text.includes(to);
 }
 async function loadLiveBuses(){
+ if(liveFetchInProgress)return;
  const network=$("#liveNetwork").value,feed=liveFeeds[network];
  if(!selectedRouteBus){$("#liveStatus").textContent="Pehle route search karein aur ek bus option select karein.";return;}
  $("#liveStatus").textContent="Checking selected route bus GPS feed…";
+ liveFetchInProgress=true;
  try{
   const response=await fetch(feed.url,{cache:"no-store"});
   if(!response.ok)throw new Error("Feed returned HTTP "+response.status);
@@ -150,7 +152,7 @@ async function loadLiveBuses(){
   const list=$("#liveVehicleList");list.innerHTML="";
   if(!vehicles.length){
    list.innerHTML='<p class="empty-state">Feed se is selected bus/route ka exact match nahi mila. Nearby ya doosri route ki bus ko galat live location ke roop mein nahi dikhaya jayega. Route/trip ID mapping operator feed se chahiye ho sakti hai.</p>';
-   $("#liveStatus").textContent="Feed connected · selected bus ki identifiable GPS location nahi mili";
+   $("#liveStatus").textContent="Feed checked "+new Date().toLocaleTimeString()+" · selected bus ki identifiable GPS location nahi mili";
    return;
   }
   vehicles.forEach(v=>{
@@ -163,15 +165,19 @@ async function loadLiveBuses(){
    row.append(title,detail);row.addEventListener("click",()=>{liveMap.setView([v.lat,v.lon],14);marker.openPopup();});list.append(row);
   });
   liveMap.fitBounds(L.latLngBounds(vehicles.map(v=>[v.lat,v.lon])).pad(.15),{maxZoom:13});
-  $("#liveStatus").textContent=age>180?"Selected route GPS stale · last update "+Math.round(age/60)+" min ago":"LIVE · "+vehicles.length+" matching vehicle(s) · updated "+Math.round(age)+" sec ago";
+  $("#liveStatus").textContent=age>180?"GPS data stale · source timestamp "+Math.round(age/60)+" min old · checked "+new Date().toLocaleTimeString():"GPS feed checked "+new Date().toLocaleTimeString()+" · source data age "+Math.round(age)+" sec";
  }catch(error){
   clearLiveSelection("Live feed abhi available nahi hai. Baad mein refresh karein.");
   $("#liveStatus").textContent="GPS feed unavailable · "+error.message;
+ }finally{
+  liveFetchInProgress=false;
  }
 }
 if($("#liveNetwork")){
  initLiveMap();
  $("#liveNetwork").addEventListener("change",()=>{if(selectedRouteBus)loadLiveBuses();});
  $("#refreshLive").addEventListener("click",loadLiveBuses);
- liveTimer=setInterval(()=>{if(selectedRouteBus)loadLiveBuses();},20000);
+ // Selected-bus GPS is rechecked every 60 seconds. Timetable data is not changed here:
+ // a verified operator timetable API is required before schedule times can auto-update.
+ liveTimer=setInterval(()=>{if(selectedRouteBus)loadLiveBuses();},60000);
 }
