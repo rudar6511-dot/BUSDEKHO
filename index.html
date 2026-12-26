@@ -9,13 +9,14 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
   <div class="announcement"><span class="live-dot"></span> One place for India's bus journeys <span class="announcement-tag">BETA</span></div>
   <header class="topbar">
     <a class="brand" href="#" aria-label="BusDekho home"><span class="brand-mark">B</span><span>Bus<span class="brand-accent">Dekho</span><small>INDIA BUS FINDER</small></span></a>
     <nav class="desktop-nav" aria-label="Main navigation">
-      <a href="#search">Find a bus</a><a href="#states">Explore states</a><a href="#how">How it works</a>
+      <a href="#search">Find a bus</a><a href="#live">Live tracking</a><a href="#states">Explore states</a><a href="#how">How it works</a>
     </nav>
     <div class="top-actions"><button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle theme">☾</button><button class="btn btn-outline install-btn" id="installBtn" hidden>Install app</button><button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button></div>
   </header>
@@ -47,6 +48,12 @@
       <p class="data-note">Departures are transcribed from the official Haryana Roadways Rohtak Depot PDF (published January 2025), so services may have changed since publication. Arrival times and fares are not listed in that source. Confirm timings with the depot before travel: <a href="https://hartrans.gov.in/document-category/bus-time-table/" target="_blank" rel="noopener">official Haryana Roadways timetable page</a>.</p>
     </section>
 
+    <section class="live-section" id="live">
+      <div class="section-heading"><div><span class="section-kicker">VEHICLE POSITIONS</span><h2>Live bus tracking</h2><p>Live positions appear only when a vehicle feed is publishing fresh GPS data.</p></div><span class="live-feed-badge"><i></i> Community feed · Beta</span></div>
+      <div class="live-toolbar"><label>Transport network<select id="liveNetwork"><option value="hr">Haryana Roadways</option><option value="gurugram">Gurugram City Bus</option><option value="delhi">Delhi buses</option><option value="tricity">Chandigarh Tricity</option><option value="apsrtc">APSRTC</option><option value="bengaluru">Bengaluru BMTC</option><option value="mumbai">Mumbai region buses</option><option value="osrtc">OSRTC</option><option value="tgsrtc">TGSRTC</option></select></label><div id="liveStatus" class="live-status" role="status">Checking GPS feed…</div><button class="btn btn-outline" id="refreshLive" type="button">↻ Refresh</button></div>
+      <div class="live-layout"><div id="busMap" aria-label="Map showing live bus positions"></div><aside class="live-list-panel"><h3>Vehicles on the move <span id="vehicleCount">0</span></h3><div id="liveVehicleList" class="live-vehicle-list"><p class="empty-state">Loading vehicle positions…</p></div></aside></div>
+      <p class="data-note">Live data is provided by a community-maintained GTFS-Realtime aggregator, not an official government guarantee. A bus appears only when its GPS position is present and fresh. Feed outage, missing vehicles or stale timestamps will be shown honestly. Map tiles © OpenStreetMap contributors.</p>
+    </section>
     <section class="feature-strip" id="how"><div><span class="feature-icon">⌖</span><h3>Find your route</h3><p>Search between cities, towns and bus stops.</p></div><div><span class="feature-icon">◷</span><h3>Check timings</h3><p>See schedule details when verified data is connected.</p></div><div><span class="feature-icon">▤</span><h3>Know the stops</h3><p>Understand the route before you start.</p></div></section>
 
     <section class="states-section" id="states"><div class="section-heading"><div><span class="section-kicker">EXPLORE INDIA</span><h2>Choose your region</h2><p>Start with a state or union territory.</p></div><span class="india-badge">🇮🇳 28 STATES · 8 UTs</span></div>
@@ -64,6 +71,7 @@
   </main>
   <footer><a class="brand footer-brand" href="#"><span class="brand-mark">B</span><span>Bus<span class="brand-accent">Dekho</span><small>INDIA BUS FINDER</small></span></a><p>Made to make bus journeys simpler across India.</p><div><a href="#how">About</a><a href="mailto:hello@busdekho.in">Contact</a><span>© <span id="year"></span> BusDekho</span></div></footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="app.js"></script>
 </body>
 </html>
