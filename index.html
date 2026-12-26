@@ -57,7 +57,13 @@
     <section class="live-section" id="live">
       <div class="section-heading"><div><span class="section-kicker">VEHICLE POSITIONS</span><h2>Live bus tracking</h2><p>Live positions appear only when a vehicle feed is publishing fresh GPS data.</p></div><span class="live-feed-badge"><i></i> Community feed · Beta</span></div>
       <div class="live-toolbar"><label>Transport network<select id="liveNetwork"><option value="hr">Haryana Roadways</option><option value="gurugram">Gurugram City Bus</option><option value="delhi">Delhi buses</option><option value="tricity">Chandigarh Tricity</option><option value="apsrtc">APSRTC</option><option value="bengaluru">Bengaluru BMTC</option><option value="mumbai">Mumbai region buses</option><option value="osrtc">OSRTC</option><option value="tgsrtc">TGSRTC</option></select></label><div id="liveStatus" class="live-status" role="status">Checking GPS feed…</div><button class="btn btn-outline" id="refreshLive" type="button">↻ Refresh</button></div>
-      <div class="live-layout"><div id="busMap" aria-label="Map showing live bus positions"></div><aside class="live-list-panel"><h3>Vehicles on the move <span id="vehicleCount">0</span></h3><div id="liveVehicleList" class="live-vehicle-list"><p class="empty-state">Loading vehicle positions…</p></div></aside></div>
+      <div class="live-layout"><div id="busMap" aria-label="Map showing live bus positions"></div><aside class="live-list-panel">
+          <div class="route-bus-heading"><h3>Choose your route bus</h3><span id="routeBusCount">0 options</span></div>
+          <p class="route-hint" id="routeHint">Upar FROM aur TO bhar kar Search buses dabayein. Sirf usi route ki bus options yahan aayengi.</p>
+          <div id="routeBusOptions" class="route-bus-options"><p class="empty-state">No route selected yet.</p></div>
+          <div class="selected-live-heading"><h3>Selected bus location <span id="vehicleCount">0</span></h3></div>
+          <div id="liveVehicleList" class="live-vehicle-list"><p class="empty-state">Select a bus option to check its GPS.</p></div>
+        </aside></div>
       <p class="data-note">Live data is provided by a community-maintained GTFS-Realtime aggregator, not an official government guarantee. A bus appears only when its GPS position is present and fresh. Feed outage, missing vehicles or stale timestamps will be shown honestly. Map tiles © OpenStreetMap contributors.</p>
     </section>
     <section class="feature-strip" id="how"><div><span class="feature-icon">⌖</span><h3>Find your route</h3><p>Search between cities, towns and bus stops.</p></div><div><span class="feature-icon">◷</span><h3>Check timings</h3><p>See schedule details when verified data is connected.</p></div><div><span class="feature-icon">▤</span><h3>Know the stops</h3><p>Understand the route before you start.</p></div></section>
