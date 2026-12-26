@@ -157,3 +157,16 @@ body.dark .hero-art{background:linear-gradient(180deg,#101d32 0%,#263d59 38%,#9b
 @media(max-width:800px){.hero-art.hero-video-wrap{min-height:300px;height:300px}}
 @media(max-width:620px){.hero-art.hero-video-wrap{min-height:260px;height:260px;border-radius:18px}.hero-video{object-position:53% center}}
 @media(prefers-reduced-motion:reduce){.hero-video{animation:none}}
+
+/* Route-specific bus picker beside the map */
+.route-bus-heading,.selected-live-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.route-bus-heading h3,.selected-live-heading h3{margin:0 0 9px;font:800 13px Manrope}
+.route-bus-heading>span{font-size:10px;color:var(--muted);white-space:nowrap}
+.route-hint{font-size:11px;color:var(--muted);line-height:1.55;margin:0 0 12px}
+.route-bus-options{display:grid;gap:8px;max-height:245px;overflow:auto;margin-bottom:18px}
+.route-bus-option{display:grid;gap:4px;text-align:left;padding:11px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text);cursor:pointer;min-width:0}
+.route-bus-option strong{font-size:11px}.route-bus-option span{font-size:10px;color:var(--muted)}.route-bus-option small{font-size:9px;color:#1674aa;font-weight:800}
+.route-bus-option.selected{border-color:#1976b8;background:#eaf5fb;box-shadow:inset 3px 0 #1976b8}
+.selected-live-heading{border-top:1px solid var(--line);padding-top:14px;margin-bottom:10px}
+body.dark .route-bus-option.selected{background:#19364a;border-color:#4d9ac3}
+@media(max-width:800px){.route-bus-options{max-height:220px}.live-list-panel{padding:14px}}
