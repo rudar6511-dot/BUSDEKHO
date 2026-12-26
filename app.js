@@ -57,3 +57,51 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPro
 $("#installBtn").addEventListener("click",async()=>{if(!deferredPrompt){toast("Use your browser menu and choose Install app / Add to Home Screen");return;}deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$("#installBtn").hidden=true;});
 if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 $("#menuBtn").addEventListener("click",()=>{const nav=$(".desktop-nav");const open=nav.style.display==="flex";nav.style.display=open?"none":"flex";if(!open){nav.style.position="absolute";nav.style.top="100px";nav.style.left="5%";nav.style.right="5%";nav.style.zIndex="5";nav.style.padding="18px";nav.style.background="var(--surface)";nav.style.border="1px solid var(--line)";nav.style.borderRadius="12px";nav.style.flexDirection="column";}});
+
+
+// Live GTFS-Realtime vehicle positions. This is a community feed, not an official agency API.
+const liveFeeds = {
+ hr:{name:"Haryana Roadways",url:"https://maps.reclaim.city/hr/rt/vehicle_positions.json"},
+ gurugram:{name:"Gurugram City Bus",url:"https://maps.reclaim.city/gurugram/rt/vehicle_positions.json"},
+ delhi:{name:"Delhi buses",url:"https://maps.reclaim.city/delhi/rt/vehicle_positions.json"},
+ tricity:{name:"Chandigarh Tricity",url:"https://maps.reclaim.city/tricity/rt/vehicle_positions.json"},
+ apsrtc:{name:"APSRTC",url:"https://maps.reclaim.city/apsrtc/rt/vehicle_positions.json"},
+ bengaluru:{name:"Bengaluru BMTC",url:"https://maps.reclaim.city/bengaluru/rt/vehicle_positions.json"},
+ mumbai:{name:"Mumbai region buses",url:"https://maps.reclaim.city/mumbai/rt/vehicle_positions.json"},
+ osrtc:{name:"OSRTC",url:"https://maps.reclaim.city/osrtc/rt/vehicle_positions.json"},
+ tgsrtc:{name:"TGSRTC",url:"https://maps.reclaim.city/tgsrtc/rt/vehicle_positions.json"}
+};
+let liveMap=null, liveMarkers=[], liveTimer=null;
+function initLiveMap(){
+ if(!window.L){$("#liveStatus").textContent="Map library could not load. Try refreshing.";return;}
+ if(liveMap)return;
+ liveMap=L.map("busMap").setView([29.0588,76.0856],7);
+ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(liveMap);
+}
+function vehiclePosition(entity){const v=entity.vehicle||entity;const p=v.position||v.vehicle_position||{};const lat=Number(p.latitude),lon=Number(p.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lon)||!lat||!lon)return null;return {lat,lon,id:v.vehicle?.id||v.vehicle_id||v.id||"Bus",route:v.trip?.route_id||v.trip?.trip_id||"",speed:p.speed,timestamp:Number(v.timestamp||entity.timestamp||0)};}
+async function loadLiveBuses(){
+ const network=$("#liveNetwork").value, feed=liveFeeds[network];
+ $("#liveStatus").textContent="Connecting to "+feed.name+" GPS feed…";
+ try{
+  const response=await fetch(feed.url,{cache:"no-store"});if(!response.ok)throw new Error("Feed returned HTTP "+response.status);
+  const data=await response.json();const entities=Array.isArray(data.entity)?data.entity:(Array.isArray(data.entities)?data.entities:[]);
+  const vehicles=entities.map(vehiclePosition).filter(Boolean);
+  const newest=Math.max(0,...vehicles.map(v=>v.timestamp));const age=newest?Math.max(0,Date.now()/1000-newest):Infinity;
+  liveMarkers.forEach(m=>liveMap&&liveMap.removeLayer(m));liveMarkers=[];
+  $("#vehicleCount").textContent=vehicles.length;
+  const list=$("#liveVehicleList");list.innerHTML="";
+  if(!vehicles.length){list.innerHTML='<p class="empty-state">No vehicle GPS positions are being published in this feed right now.</p>';}
+  vehicles.forEach((v,i)=>{
+   const marker=L.marker([v.lat,v.lon]).addTo(liveMap).bindPopup("<b>"+String(v.id).replace(/[<>]/g,"")+"</b><br>Route: "+String(v.route||"Not supplied").replace(/[<>]/g,""));liveMarkers.push(marker);
+   const row=document.createElement("div");row.className="live-vehicle";const title=document.createElement("strong");title.textContent=String(v.id);const detail=document.createElement("small");detail.textContent="Route "+(v.route||"not supplied")+" · "+v.lat.toFixed(4)+", "+v.lon.toFixed(4);row.append(title,detail);row.addEventListener("click",()=>{liveMap.setView([v.lat,v.lon],14);marker.openPopup();});list.append(row);
+  });
+  if(vehicles.length){const bounds=L.latLngBounds(vehicles.map(v=>[v.lat,v.lon]));liveMap.fitBounds(bounds.pad(.15),{maxZoom:12});}
+  if(!vehicles.length)$("#liveStatus").textContent="Feed connected · no current vehicle positions";
+  else if(age>180)$("#liveStatus").textContent="Stale GPS data · last vehicle update "+Math.round(age/60)+" min ago";
+  else $("#liveStatus").textContent="LIVE · "+vehicles.length+" vehicles · updated "+Math.round(age)+" sec ago";
+ }catch(error){$("#vehicleCount").textContent="0";$("#liveVehicleList").innerHTML='<p class="empty-state">Live feed is unavailable right now. Try again later.</p>';$("#liveStatus").textContent="GPS feed unavailable · "+error.message;}
+}
+if($("#liveNetwork")){
+ initLiveMap();$("#liveNetwork").addEventListener("change",loadLiveBuses);$("#refreshLive").addEventListener("click",loadLiveBuses);
+ loadLiveBuses();liveTimer=setInterval(loadLiveBuses,20000);
+}
